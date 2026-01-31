@@ -390,6 +390,10 @@ class HTTPAdapter(BaseAdapter):
             using_socks_proxy = proxy_scheme.startswith("socks")
 
         url = request.path_url
+        if url.startswith('//'):
+            url = url.lstrip('/')
+            url = f'/{url}'
+
         if is_proxied_http_request and not using_socks_proxy:
             url = urldefragauth(request.url)
 
