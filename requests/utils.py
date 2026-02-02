@@ -124,7 +124,7 @@ def super_len(o):
     elif hasattr(o, 'fileno'):
         try:
             fileno = o.fileno()
-        except io.UnsupportedOperation:
+        except (io.UnsupportedOperation, AttributeError):
             pass
         else:
             total_length = os.fstat(fileno).st_size
