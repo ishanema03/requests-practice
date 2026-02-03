@@ -416,6 +416,7 @@ class Session(SessionRedirectMixin):
         #: may be any other ``cookielib.CookieJar`` compatible object.
         self.cookies = cookiejar_from_dict({})
 
+
         # Default connection adapters.
         self.adapters = OrderedDict()
         self.mount('https://', HTTPAdapter())
@@ -630,10 +631,12 @@ class Session(SessionRedirectMixin):
         """
         # Set defaults that the hooks can utilize to ensure they always have
         # the correct parameters to reproduce the previous request.
-        kwargs.setdefault('stream', self.stream)
-        kwargs.setdefault('verify', self.verify)
-        kwargs.setdefault('cert', self.cert)
-        kwargs.setdefault('proxies', self.proxies)
+
+        settings = self.merge_environment_settings(request.url, self.proxies, self.stream, self.verify, self.cert)
+        kwargs.setdefault('stream', settings['stream'])
+        kwargs.setdefault('verify', settings['verify'])
+        kwargs.setdefault('cert', settings['cert'])
+        kwargs.setdefault('proxies', settings['proxies'])
 
         # It's possible that users might accidentally send a Request object.
         # Guard against that specific failure case.
