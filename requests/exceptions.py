@@ -84,6 +84,8 @@ class InvalidURL(RequestException, ValueError):
 class InvalidHeader(RequestException, ValueError):
     """The header value provided was somehow invalid."""
 
+class InvalidJSONError(RequestException, ValueError):
+    """The header value provided was somehow invalid."""
 
 class InvalidProxyURL(InvalidURL):
     """The proxy URL provided is invalid."""

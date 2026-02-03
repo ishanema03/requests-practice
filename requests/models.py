@@ -9,7 +9,7 @@ This module contains the primary objects that power Requests.
 
 import datetime
 import sys
-
+import requests
 # Import encoding now, to avoid implicit import later.
 # Implicit import within threads may cause LookupError when standard library is in a ZIP,
 # such as in Embedded Python. See https://github.com/psf/requests/issues/3578.
@@ -466,7 +466,10 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
             # urllib3 requires a bytes-like body. Python 2's json.dumps
             # provides this natively, but Python 3 gives a Unicode string.
             content_type = 'application/json'
-            body = complexjson.dumps(json)
+            try:
+                body = complexjson.dumps(json, allow_nan=False)
+            except ValueError as e:
+                raise requests.exceptions.InvalidJSONError(e)
             if not isinstance(body, bytes):
                 body = body.encode('utf-8')
 
