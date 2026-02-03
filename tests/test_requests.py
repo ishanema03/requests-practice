@@ -2810,3 +2810,14 @@ class TestPreparingURLs:
         assert r4 == 425
         assert r5 == 425
         assert r6 == 425
+
+
+def test_json_decode_errors_are_serializable():
+    error = requests.exceptions.JSONDecodeError(
+        "Extra data",
+        '{"code":["706"],"data":null}{"code":["706"],"data":null}',
+        36,
+    )
+    pickled = pickle.dumps(error)
+    unpickled = pickle.loads(pickled)
+    assert repr(error) == repr(unpickled)
