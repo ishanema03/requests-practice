@@ -328,8 +328,8 @@ def test_response_content_retains_error():
     with server as (host, port):
         url = 'http://{}:{}/path'.format(host, port)
         r = requests.post(url, stream=True)
-        with pytest.raises(ChunkedEncodingError):
-            r.content
+        with pytest.raises(ChunkedEncodingError) as e:
+            content = r.content
 
     try:
         content = r.content

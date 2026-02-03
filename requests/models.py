@@ -751,6 +751,7 @@ class Response(object):
                     for chunk in self.raw.stream(chunk_size, decode_content=True):
                         yield chunk
                 except ProtocolError as e:
+                    self._content_consumed = True
                     raise ChunkedEncodingError(e)
                 except DecodeError as e:
                     raise ContentDecodingError(e)
@@ -764,7 +765,7 @@ class Response(object):
                         break
                     yield chunk
 
-            self._content_consumed = True
+            # self._content_consumed = True
 
         if self._content_consumed and isinstance(self._content, bool):
             raise StreamConsumedError()
@@ -817,6 +818,10 @@ class Response(object):
     def content(self):
         """Content of the response, in bytes."""
 
+        print(f"ENTRY: _content={self._content!r}, _content_consumed={self._content_consumed}")
+
+        if isinstance(self._content, Exception):
+            raise Exception
         if self._content is False:
             # Read the contents.
             if self._content_consumed:
@@ -826,11 +831,16 @@ class Response(object):
             if self.status_code == 0 or self.raw is None:
                 self._content = None
             else:
-                self._content = b''.join(self.iter_content(CONTENT_CHUNK_SIZE)) or b''
+                print("About to join iter_content...")
+                try:
+                    self._content = b''.join(self.iter_content(CONTENT_CHUNK_SIZE)) or b''
+                except ChunkedEncodingError as e:
+                    self._content = e
+                    raise
+                print('in if', self._content)
 
         self._content_consumed = True
-        # don't need to release the connection; that's been handled by urllib3
-        # since we exhausted the data.
+        print('return', self._content)
         return self._content
 
     @property
