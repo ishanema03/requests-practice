@@ -257,16 +257,17 @@ def extract_zipped_paths(path):
         return path
 
     zip_file = zipfile.ZipFile(archive)
+    print(zip_file.namelist())
     if member not in zip_file.namelist():
         return path
 
+    # /Users/ishanema/Coding/BugBash/requests-practice/tests/test_utils.py
     # we have a valid zip archive and a valid member of that archive
     tmp = tempfile.gettempdir()
     extracted_path = os.path.join(tmp, member.split('/')[-1])
-    if not os.path.exists(extracted_path):
-        # use read + write to avoid the creating nested folders, we only want the file, avoids mkdir racing condition
-        with atomic_open(extracted_path) as file_handler:
-            file_handler.write(zip_file.read(member))
+    # use read + write to avoid the creating nested folders, we only want the file, avoids mkdir racing condition
+    with atomic_open(extracted_path) as file_handler:
+        file_handler.write(zip_file.read(member))
     return extracted_path
 
 

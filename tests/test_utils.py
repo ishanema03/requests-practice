@@ -279,8 +279,10 @@ class TestExtractZippedPaths:
 
         _, name = os.path.splitdrive(__file__)
         zipped_path = os.path.join(zipped_py.strpath, name.lstrip(r'\/'))
+        print('zipped_path', zipped_path)
         extracted_path = extract_zipped_paths(zipped_path)
-
+        print('extracted_path', extracted_path)
+        print('__file__', __file__)
         assert extracted_path != zipped_path
         assert os.path.exists(extracted_path)
         assert filecmp.cmp(extracted_path, __file__)
