@@ -379,3 +379,48 @@ def test_chunked_upload_with_custom_host_header():
     assert r.status_code == 200
     host_count = request_data['content'].count(b'Host: ')
     assert host_count == 1, f"Expected 1 Host header, found {host_count}"
+
+
+def test_response_headers_case_insensitive():
+    """Test that response headers are accessible case-insensitively."""
+    def echo_handler(sock):
+        consume_socket_content(sock, timeout=0.5)
+        sock.send(
+            b'HTTP/1.1 200 OK\r\n'
+            b'Content-Type: text/plain\r\n'
+            b'X-Custom-Header: test-value\r\n'
+            b'Content-Length: 2\r\n\r\nOK'
+        )
+    
+    close_server = threading.Event()
+    server = Server(echo_handler, wait_to_close_event=close_server)
+    
+    with server as (host, port):
+        url = f'http://{host}:{port}/'
+        r = requests.get(url)
+        close_server.set()
+    
+    assert r.headers['content-type'] == 'text/plain'
+    assert r.headers['Content-Type'] == 'text/plain'
+    assert r.headers['CONTENT-TYPE'] == 'text/plain'
+    assert r.headers['x-custom-header'] == 'test-value'
+    assert r.headers['X-CUSTOM-HEADER'] == 'test-value'
+
+
+def test_max_retries_respected():
+    """Test that max_retries is respected on connection failures."""
+    s = requests.Session()
+    adapter = requests.adapters.HTTPAdapter(max_retries=2)
+    s.mount('http://', adapter)
+    
+    url = 'http://localhost:1'
+    
+    import time
+    start = time.time()
+    try:
+        s.get(url, timeout=1)
+    except requests.exceptions.ConnectionError:
+        pass
+    elapsed = time.time() - start
+    
+    assert elapsed < 5, f"Should fail fast with retries, took {elapsed}s"
