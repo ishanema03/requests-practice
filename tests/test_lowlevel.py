@@ -355,3 +355,27 @@ def test_fragment_update_on_redirect():
         assert r.url == 'http://{}:{}/final-url/#relevant-section'.format(host, port)
 
         close_server.set()
+
+
+def test_chunked_upload_with_custom_host_header():
+    request_data = {}
+    
+    def host_header_count_handler(sock):
+        request_content = consume_socket_content(sock, timeout=0.5)
+        request_data['content'] = request_content
+        sock.send(b'HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n')
+        return request_content
+
+    close_server = threading.Event()
+    server = Server(host_header_count_handler, wait_to_close_event=close_server)
+    data = iter([b'a', b'b', b'c'])
+
+    with server as (host, port):
+        url = 'http://{}:{}/'.format(host, port)
+        custom_host = 'custom-host.example.com'
+        r = requests.post(url, data=data, headers={'Host': custom_host}, stream=True)
+        close_server.set()
+
+    assert r.status_code == 200
+    host_count = request_data['content'].count(b'Host: ')
+    assert host_count == 1, f"Expected 1 Host header, found {host_count}"
