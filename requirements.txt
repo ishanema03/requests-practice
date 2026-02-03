@@ -1,0 +1,12 @@
+# Test dependencies
+pytest>=2.8.0,<9
+pytest-httpbin==2.1.0
+httpbin~=0.10.0
+werkzeug<3.0
+PySocks
+
+# Core dependencies (usually installed from setup)
+urllib3>=1.21.1,<1.27
+certifi>=2017.4.17
+charset-normalizer>=2,<4
+idna>=2.5,<4
