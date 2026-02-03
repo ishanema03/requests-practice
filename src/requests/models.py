@@ -812,7 +812,8 @@ class Response:
             # Special case for urllib3.
             if hasattr(self.raw, "stream"):
                 try:
-                    yield from self.raw.stream(chunk_size, decode_content=True)
+                    actual_chunk_size = chunk_size if chunk_size is not None else 512
+                    yield from self.raw.stream(actual_chunk_size, decode_content=True)
                 except ProtocolError as e:
                     raise ChunkedEncodingError(e)
                 except DecodeError as e:
@@ -823,8 +824,9 @@ class Response:
                     raise RequestsSSLError(e)
             else:
                 # Standard file-like object.
+                actual_chunk_size = chunk_size if chunk_size is not None else 512
                 while True:
-                    chunk = self.raw.read(chunk_size)
+                    chunk = self.raw.read(actual_chunk_size)
                     if not chunk:
                         break
                     yield chunk

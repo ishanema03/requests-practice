@@ -2821,3 +2821,24 @@ def test_json_decode_errors_are_serializable():
     pickled = pickle.dumps(error)
     unpickled = pickle.loads(pickled)
     assert repr(error) == repr(unpickled)
+
+
+def test_iter_content_with_none_chunk_size(httpbin):
+    """Test that iter_content with chunk_size=None reads entire content."""
+    url = httpbin('bytes/1024')
+    r = requests.get(url, stream=True)
+    
+    chunks = list(r.iter_content(chunk_size=None))
+    assert len(chunks) == 1
+    assert len(chunks[0]) == 1024
+
+
+def test_session_cookies_persist_through_redirect(httpbin):
+    """Test that cookies set before redirect are preserved after redirect."""
+    s = requests.Session()
+    s.cookies.set('initial_cookie', 'initial_value')
+    
+    r = s.get(httpbin('redirect/1'))
+    
+    assert 'initial_cookie' in r.request.headers.get('Cookie', '')
+    assert 'initial_value' in r.request.headers.get('Cookie', '')
