@@ -97,7 +97,6 @@ class TestSuperLen:
 
         with tarfile.open(tar_obj) as tar:
             member = tar.extractfile('test.txt')
-            print('super_len', super_len(member))
             assert super_len(member) == 4
 
     def test_super_len_with__len__(self):
