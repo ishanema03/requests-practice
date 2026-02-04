@@ -273,11 +273,11 @@ class TestIsValidCIDR:
             "192.168.1.0/a",
             "192.168.1.0/128",
             "192.168.1.0/-1",
-    #         "192.168.1.999/24",
-    #     ),
-    # )
-    # def test_invalid(self, value):
-    #     assert not is_valid_cidr(value)
+            "192.168.1.999/24",
+        ),
+    )
+    def test_invalid(self, value):
+        assert not is_valid_cidr(value)
 
 
 class TestAddressInNetwork:

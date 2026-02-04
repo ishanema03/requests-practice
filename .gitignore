@@ -15,6 +15,7 @@ requests.egg-info/
 *.egg
 env/
 .venv/
+.venv-*/
 .eggs/
 .tox/
 .pytest_cache/
@@ -35,3 +36,6 @@ t2.py
 dist
 
 /.mypy_cache/
+
+# Bug bash summary (contains spoilers)
+BUGBASH_BRANCHES_SUMMARY.md
